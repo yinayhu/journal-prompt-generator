@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <title>journal prompt generator</title>
+        <link rel="stylesheet" href="styles.css">
+    </head>
+    <body>
+        <h1>journal prompt generator</h1>
+        <p>your prompt is:</p>
+        <button id="generateButton">generate prompt</button>
+        <button id="addPrompt">add prompt</button>
+        <script>
+            let prompts = []; // create a global prompts variable
+            
+            const API_KEY = 'AIzaSyCtm2zPT0LJoOIUkzpEN91woS0AVvrs2tc';
+            const SPREADSHEET_ID = '1HxNSFnkBsLilx8zsh9cjlyQHis8JlcD5TXxhzYIBLuI';
+            const RANGE = 'Sheet1!A2:A';
+
+            // fetch prompts from google sheets
+            fetch(`https://sheets.googleapis.com/v4/spreadsheets/${SPREADSHEET_ID}/values/${RANGE}?key=${API_KEY}`)
+                .then(response => response.json()) // converts google sheets rows to readable json file
+                .then(data => {
+                    prompts = data.values.flat(); // flatten the json data into arrays and add to prompts variable
+                    console.log(prompts); // check the fetched prompts in the console
+                })
+                .catch(error => console.error('Error fetching prompts:', error));
+
+                // create button that corresponds to HTML generate button ID
+                const generateButton = document.getElementById("generateButton");
+
+                // create function to generate prompt
+                function generatePrompt() {
+                    // error check if prompts list is empty
+                    if (prompts.length === 0) {
+                        alert('No prompts available. Please try again later.');
+                        return;
+                    }
+                    // create random index to generate random prompt
+                    const randomIndex = Math.floor(Math.random() * prompts.length);
+                    const randomWord = prompts[randomIndex];
+                    // change the text in the HTML to display the random prompt
+                    document.querySelector("p").textContent = `${randomWord}`;
+                }
+
+                // when button clicked, run function to generate prompt
+                    // *so technically, order of the javascript in fetching vs. generating doesn't matter.
+                    // the fetching block of code could be placed second and it would still work, 
+                    // since only generates prompts after button clicked, which is after the page & prompts are loaded
+                generateButton.addEventListener("click", generatePrompt);
+
+            // create button that corresponds to HTML add prompt button ID
+            const addPrompt = document.getElementById("addPrompt")
+
+            // create function to send user to google sheets so they can edit
+            function redirectToGoogleSheets() {
+                const googleSheets = "https://docs.google.com/spreadsheets/d/1HxNSFnkBsLilx8zsh9cjlyQHis8JlcD5TXxhzYIBLuI/edit?gid=0#gid=0";
+                window.open(googleSheets, "_blank"); // ensures google sheets opens in a new window
+            }
+
+            // when button clicked, run function to redirect user to google sheets
+            addPrompt.addEventListener("click", redirectToGoogleSheets)
+        
+        </script>
+    </body>
+</html>
